@@ -1,0 +1,6 @@
+torch
+nibabel
+numpy
+nilearn
+pandas
+openpyxl

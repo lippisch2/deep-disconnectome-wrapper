@@ -12,9 +12,12 @@ venv/
 *.xlsx
 *.csv
 *.txt
+!requirements.txt
 !run_disconnectome.sh
 !run_one.py
 !atlas_lookup.py
+!report.py
+!my_torch_model_fm.py
 !trained_model.pt
 !affine_image.nii.gz
 !normalized_average_transformed_new.nii.gz

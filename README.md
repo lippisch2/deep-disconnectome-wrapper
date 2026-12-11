@@ -10,7 +10,7 @@ This is a standalone, runnable fork of the original [deep-disconnectome](https:/
 - Disconnection proportion (% of tract disconnected) + disconnectome share
 - Sorting by disconnection probability (mean → max → overlap)
 - TXT / CSV / XLSX reports
-- 3D Slicer extension (`SlicerDeepDisconnectome/`)
+- 3D Slicer extension notes (not bundled in this repo)
 
 ---
 
@@ -29,10 +29,11 @@ cd deep-disconnectome
 # Create venv and install deps
 python3 -m venv .venv
 source .venv/bin/activate
-pip install torch monai nibabel nilearn pandas openpyxl tqdm atlasreader scikit-learn
+pip install -r requirements.txt
 ```
+(Or: `pip install torch nibabel nilearn pandas openpyxl`)
 
-> The original repo used a custom training pipeline (`my_torch_model_fm.py`, `train.py`). This fork only does **inference** with the pre-trained `trained_model.pt` (2-channel U-Net, 8 base filters, lesion + WM template → disconnectome probability map).
+> This fork is inference-only. The original model definition (`my_torch_model_fm.py`) is vendored here so the pre-trained `trained_model.pt` (2-channel 3D U-Net, 8 base filters, lesion + WM template → disconnectome probability map) can run standalone.
 
 ### Run (TUI)
 ```bash
@@ -42,11 +43,11 @@ Prompts:
 1. **Lesion mask path** — binary NIfTI in MNI space (any resolution; auto-resampled)
 2. **Atlas choice** (1–5):
    ```
-   1) Juelich Histological Atlas (cytoarchitectonic, GM+WM, 100+ regions)
-   2) JHU ICBM-DTI-81 WM Tractography (20 tracts, maxprob-thr25-2mm)
-   3) JHU-ICBM Labels (cerebellar/brainstem, 48 regions)
-   4) AAL3 (VolBrain-style GM, 166 regions)
-   5) ICBM WM Probabilistic Map (WMPM, 50 labels L/R, 1mm native)  ← GOLD STANDARD
+   1) Juelich Histological Atlas (cytoarchitectonic, GM+WM; fetched via nilearn)
+   2) JHU ICBM-DTI-81 WM Tractography (20 tracts, maxprob-thr25-2mm; bundled)
+   3) JHU ICBM-DTI-81 WM Labels (48 labels; bundled)
+   4) AAL (Automated Anatomical Labeling; fetched via nilearn)
+   5) ICBM WM Probabilistic Map (WMPM, 50 labels L/R, 1mm native; bundled)  ← GOLD STANDARD
    ```
 
 ### Outputs (saved next to input lesion)
@@ -65,9 +66,9 @@ Prompts:
 |-------|--------|------|--------|
 | **ICBM WMPM** | 50 (L/R pairs + midline) | WM tract parcellation (Type I) | ICBM-DTI-81 White Matter Parcellation Map — `ICBM_WMPM.nii` (1 mm, 181×217×181) |
 | **JHU WM** | 20 | Probabilistic tractography (maxprob-thr25) | `JHU-ICBM-tracts-maxprob-thr25-2mm.nii.gz` |
-| **JHU Labels** | 48 | Cerebellar/brainstem ROIs | `JHU-ICBM-labels-2mm.nii.gz` |
-| **Juelich** | 100+ | Cytoarchitectonic (histological) | `nilearn.datasets.fetch_atlas_juelich('maxprob-thr25-2mm')` |
-| **AAL3** | 166 | GM parcellation (VolBrain style) | `nilearn.datasets.fetch_atlas_aal()` |
+| **JHU Labels** | 48 | WM labels (JHU ICBM-DTI-81) | `JHU-ICBM-labels-2mm.nii.gz` |
+| **Juelich** | 100+ | Cytoarchitectonic (histological) | `nilearn.datasets.fetch_atlas_juelich('maxprob-thr25-2mm')` (downloaded/cached) |
+| **AAL** | 116 ROIs (nilearn AAL) | GM parcellation | `nilearn.datasets.fetch_atlas_aal()` (downloaded/cached) |
 
 ### ICBM WMPM — label map (explicit L/R)
 ```
@@ -139,25 +140,7 @@ Resample to 181×217×181 (1 mm) ──▶ 91×109×91 (2 mm) ──▶ 96×96×
 
 ## 3D Slicer Extension
 
-```
-SlicerDeepDisconnectome/
-├── CMakeLists.txt
-├── ExtensionDescription.txt.in
-├── install.sh
-├── DeepDisconnectome/
-│   ├── __init__.py
-│   ├── DeepDisconnectomeLogic.py   # inference + unified atlas reporting
-│   ├── DeepDisconnectomeWidget.py  # UI (5-atlas dropdown, progress, report buttons)
-│   └── Resources/                  # model + atlases copied here
-```
-
-### Install in Slicer
-```bash
-cd SlicerDeepDisconnectome
-bash install.sh
-# Restart Slicer → Modules → DeepDisconnectome
-```
-Requires Slicer's Python to have: `torch`, `monai`, `nibabel`, `nilearn`, `pandas`, `openpyxl`.
+A Slicer extension was planned but is **not bundled** in this repository snapshot. The core CLI/TUI (`run_disconnectome.sh` + `run_one.py` + `report.py`) is the supported interface.
 
 ---
 
@@ -172,8 +155,8 @@ This project originated from:
 | Upstream | This fork |
 |----------|-----------|
 | Training scripts, data prep, evaluation | Inference-only, pre-trained model |
-| Hardcoded paths, no CLI | `run_disconnectome.sh` TUI + `run_one.py` CLI |
-| Single atlas (JHU coordinate fallback) | 5 real atlases, bundled files |
+| Hardcoded paths, no CLI | `run_disconnectome.sh` TUI + `run_one.py` CLI (repo-relative paths) |
+| Single atlas (JHU coordinate fallback) | 5 atlas options; bundled JHU/WMPM + nilearn Juelich/AAL (coordinate fallback only if atlas file missing) |
 | Basic overlap counts | Proportion disconnected, verbose names, functions, multi-format reports |
 | No Slicer integration | Full Slicer extension with UI |
 
