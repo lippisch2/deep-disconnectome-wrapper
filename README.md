@@ -1,4 +1,4 @@
-# deep-disconnectome
+# deep-disconnectome-wrapper
 
 **Disconnectome mapping from lesion masks using a 3D U-Net, with multi-atlas tract/region overlap reporting.**
 
