@@ -177,6 +177,14 @@ And acknowledge this fork for the packaging/atlas/reporting additions.
 
 ## License
 
-Original code: see upstream LICENSE.  
-Atlas files (ICBM WMPM, JHU): subject to their respective licenses (ICBM/Johns Hopkins).  
-This packaging: MIT (see LICENSE).
+- **This packaging/wrapper code** (`run_disconnectome.sh`, `run_one.py`,
+  `report.py`, `atlas_lookup.py`): MIT — see `LICENSE`.
+- **`my_torch_model_fm.py`** is vendored from the upstream
+  [annamatsulevits/deep-disconnectome](https://github.com/annamatsulevits/deep-disconnectome),
+  which declares no license; see `NOTICE.md`.
+- **Bundled model weights and atlas images** (`trained_model.pt`,
+  `ICBM_WMPM.nii`, `JHU-ICBM-*.nii.gz`, WM template, affine reference) are
+  third-party material; see `NOTICE.md` for provenance and redistribution
+  caveats. If you cannot accept those terms, remove the bundled files and
+  fetch them from the official upstream sources.
+- No warranty is provided; this is a research tool, not a clinical device.
